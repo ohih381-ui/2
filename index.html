@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สำนวนภาษาอังกฤษ (Idioms) - Flashcards</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    select {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .btn-shuffle {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .btn-shuffle:active { transform: scale(0.97); }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .badge-review {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Flashcard 3D Flip */
+    .scene {
+      width: 100%;
+      height: 310px;
+      perspective: 1000px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 44px 24px 36px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #f8fafc;
+      border: 2px solid #c7d2fe;
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 8px;
+      max-width: 72%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-num {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .idiom-text {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .meaning-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--primary);
+      line-height: 1.45;
+      overflow-y: auto;
+      max-height: 195px;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 14px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn {
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-unknown {{ background: var(--danger); }}
+    .btn-unknown:hover { background: var(--danger-hover); }
+    .btn-known { background: var(--success); }
+    .btn-known:hover { background: var(--success-hover); }
+
+    /* Summary Screen */
+    .summary {
+      display: none;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary h2 {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .score-box {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .score-item {
+      flex: 1;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+    }
+
+    .score-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
+    .summary-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>สำนวนภาษาอังกฤษ (Idioms)</h1>
+    <p id="totalSubtitle">รวมทั้งหมด 152 สำนวน</p>
+  </header>
+
+  <div class="controls">
+    <select id="categorySelect" onchange="changeCategory()">
+      <option value="all">ทั้งหมดทุกสำนวน</option>
+      <option value="1">ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)</option>
+      <option value="2">ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)</option>
+    </select>
+    <button class="btn-shuffle" onclick="shuffleDeck()">🔀 สลับการ์ด</button>
+  </div>
+
+  <div id="studyArea">
+    <div class="status-bar">
+      <span id="counterText">การ์ดที่ 1 / 1</span>
+      <span id="modeBadge"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="scene" onclick="flipCard()">
+      <div class="card" id="flashcard">
+        <div class="card-face card-front">
+          <span class="card-tag" id="cardCatFront">หมวดหมู่</span>
+          <span class="card-num" id="cardNumFront">#1</span>
+          <div class="idiom-text" id="idiomText">Loading...</div>
+          <div class="hint">👆 แตะที่การ์ดเพื่อดูความหมาย</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-tag" id="cardCatBack">ความหมาย / การใช้งาน</span>
+          <span class="card-num" id="cardNumBack">#1</span>
+          <div class="meaning-text" id="meaningText">...</div>
+          <div class="hint">👆 แตะเพื่อพลิกกลับ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-unknown" onclick="answer(false)">❌ ไม่รู้</button>
+      <button class="btn btn-known" onclick="answer(true)">✅ รู้</button>
+    </div>
+  </div>
+
+  <div class="summary" id="summaryArea">
+    <h2 id="summaryTitle">จบชุดสำนวนแล้ว! 🎉</h2>
+    <p id="summaryDesc" style="color: var(--muted);">สรุปผลการท่องจำของคุณ</p>
+    <div class="score-box">
+      <div class="score-item">
+        <div class="score-num" style="color: var(--success);" id="knownCount">0</div>
+        <div style="font-size: 0.9rem; color: var(--muted);">จำได้ (รู้)</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num" style="color: var(--danger);" id="unknownCount">0</div>
+        <div style="font-size: 0.9rem; color: var(--muted);">ยังจำไม่ได้ (ไม่รู้)</div>
+      </div>
+    </div>
+    <div class="summary-btns">
+      <button class="btn btn-primary" id="reviewBtn" onclick="startReview()">🔁 ทวนเฉพาะอันที่จำไม่ได้</button>
+      <button class="btn btn-outline" onclick="changeCategory()">🔄 เริ่มใหม่ทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const rawData = [
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Elephant in the room", th: "ปัญหาที่เกิดขึ้นแบบเห็นได้ชัดเจนมาก ๆ แต่กลับไม่มีใครพูดถึง" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Cut a person some slack", th: "อนุโลมให้หน่อยนึง, ผ่อนปรนให้, หยวน ๆ ให้" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Hold one's tongue", th: "ยั้งปาก, คันปากอยากพูดแต่ไม่ได้พูดออกไป, อยู่ภายในใจเป็นหมื่นล้านคำบอกให้เธอฟังไม่ได้ซักคำ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Have one's hands tied", th: "อยากทำอะไรมากแค่ไหนก็ทำไม่ได้ อาจจะเพราะถูกกำหนดด้วยกฎเกณฑ์อะไรบางอย่างอยู่ (คล้ายๆ hold one's tongue แต่ hand tied คือการกระทำที่ถูกห้ามแม้ใจอยากจะทำ)" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Flare up", th: "รู้สึกบันดาลโทสะ, อารมณ์ความโกรธแบบชั่ววูบทันทีทันใด" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Ask after someone", th: "ถามสารทุกข์สุขดิบ, ถามไถ่" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Cross one's mind", th: "อยู่ดี ๆ ก็มีความคิดใดความคิดนึงแวบเข้ามาในสมอง" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "See eye to eye", th: "คิดเหมือนกัน, มีความเห็นที่ตรงกัน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Pull the plug", th: "หยุด, เลิกทำ, ทำให้บางอย่างจบ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Pull someone's leg", th: "แกล้งหรือล้อเล่นกับใครสักคน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Fill someone in", th: "แจ้งให้ทราบ, บอกให้รู้" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Take advantage of someone or something", th: "เอารัดเอาเปรียบ, ฉวยโอกาส, หาประโยชน์โดยไม่ควร" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Keep a low profile", th: "ทำตัวให้ไม่เด่น, ไม่ทำตัวให้เป็นจุดสนใจ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Piece of cake", th: "ง่ายมาก ๆ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Wash one's hands of something", th: "ไม่ได้ยุ่งเกี่ยวกับสิ่งใดสิ่งหนึ่งแล้ว, วางมือ, ไม่ได้รับผิดชอบในส่วนนี้แล้ว" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Keep an eye on something", th: "จับตาดู, คอยเฝ้าดู" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Draw a line", th: "กำหนดหรือมีขอบเขตกับอะไรบางอย่างเพื่อเอาไว้ไม่ให้มันมากเกินไป" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "At the drop of a hat (At the top of a hat)", th: "ทันทีทันใด, อย่างรวดเร็ว, ในพริบตาเดียว" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Cross your fingers", th: "เป็นคำอวยพรขอให้โชคดี, ขอให้ประสบความสำเร็จในสิ่งที่หวัง" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Get rid of something", th: "กำจัด, ขจัด, เอาออก" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Hit the books", th: "อ่านหนังสือสอบ, อ่านหนังสืออย่างหนัก" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Hit the hay", th: "เข้านอน, นอนหลับ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Knuckle down", th: "ทำงานหนัก, ทำงานอย่างจริงจัง" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Jump to conclusion", th: "ด่วนสรุป, รีบตัดสินใจเกินไป" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Go without saying", th: "สิ่งสิ่งนั้นชัดเจนมากจนไม่ต้องพูดอะไรอีก, ก็รู้ๆ กันอยู่" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Save one's breath", th: "เลิกพูดดีกว่า, หยุดพูดในสิ่งที่ไม่มีประโยชน์ดีกว่า, พูดไปก็ไม่ฟังงั้นไม่พูดดีกว่า" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Keep someone on their toes", th: "ทำให้ยุ่งหรือทำตัวให้ตื่นตัวตลอดเวลา" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Pave the way", th: "เตรียมพร้อม, ปูทาง" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Ring the bell", th: "คุ้นๆ อยู่นะ แต่มันนึกไม่ออก, เคยเห็นหรือเคยได้ยินมาอยู่แต่ก็นึกไม่ออกอยู่ดี" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Keep something at bay", th: "ป้องกันไม่ให้บางสิ่งเกิดขึ้น, ป้องกันไม่ให้เหตุการณ์ไม่พึงประสงค์เกิดขึ้น" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Start from scratch", th: "เริ่มจากศูนย์, เริ่มจากไม่มีอะไรเลย" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "To the nines", th: "ไม่มีที่ติ, เยี่ยมมาก ๆ, ที่ดีที่สุด" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Icing on the cake", th: "เพิ่มสิ่งดี ๆ เข้าไปในสิ่งที่มันดีมากอยู่แล้ว, โชคสองชั้น" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Cut to the chase", th: "พูดอะไรที่ตรงประเด็น ไม่อ้อมค้อม" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Turn a blind eye to a problem", th: "เอาหูไปนา เอาตาไปไร่, แกล้งทำเป็นไม่สนใจ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Gut feeling", th: "รู้สึกสังหรณ์ใจกับอะไรบางอย่าง, สัญชาตญาณลึกๆ มันบอก" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Beat around the bush", th: "ไม่ตรงประเด็น, อ้อมค้อม" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Put down roots", th: "ตั้งถิ่นฐานมั่นคง, เป็นหลักแหล่ง" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Tie the knot", th: "แต่งงานกัน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Put the cart before the horse", th: "ทำอะไรผิดขั้นผิดตอน, เรียงลำดับในการทำอะไรผิด ๆ, ไม่รู้จักในการเรียงลำดับสิ่งไหนสำคัญต้องทำก่อนหรือทำหลัง" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Pay the price for something", th: "รับกรรมในสิ่งที่เราเคยทำไป" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Take something with a grain of salt", th: "ฟังหูไว้หู, ฟังอะไรด้วยการใช้วิจารณญาณ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Wear many hats", th: "ทำหลายอย่าง, มีหลายหน้าที่ที่ต้องทำ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Worth one's salt", th: "เก่งหรือมีความสามารถคุ้มกับเงินที่เสียหรือจ้างไป" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Wine and dine", th: "เลี้ยงดูปูเสื่ออย่างดี" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Judge a book by its cover", th: "ตัดสินคนจากภายนอก" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Blue-collar", th: "คนที่ทำงานใช้แรงงานหรือคนใช้แรงงาน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "White collar", th: "คนที่ทำงานในออฟฟิศ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Red collar", th: "คนที่ทำงานเป็นข้าราชการ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "On the tip of one's tongue", th: "มันติดอยู่ที่ริมฝีปาก (เกือบจะนึกออกแต่ก็นึกไม่ออก)" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Neither here nor there", th: "ไม่ใช่เรื่องสำคัญอะไร" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Down to earth", th: "คนติดดิน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Down and out", th: "สิ้นเนื้อประดาตัว" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "When it rains, it pours", th: "ความโชคร้ายหรือสิ่งที่ไม่ดีมักจะเกิดติดๆ กันไปเรื่อย ๆ, ซวยซ้ำซวยซ้อน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Your guess is as good as mine", th: "ไม่รู้เหมือนกัน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "On the fence", th: "ตัดสินใจไม่ได้ว่าต้องเลือกอะไรดี, อยู่ระหว่างการตัดสินใจ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Catch someone red-handed", th: "จับได้คาหนังคาเขาว่ากระทำผิดอยู่" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Wrapped up", th: "จบบริบูรณ์, จบแล้ว" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Up in the air", th: "ยังเอาแน่เอานอนไม่ได้" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Down to the wire", th: "จนถึงนาทีสุดท้าย" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "On the same page", th: "คิดตรงกัน, มีความเห็นที่ตรงกัน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Let the cat out of the bag", th: "เผยความลับ, บอกความลับ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Once in a blue moon", th: "นานทีปีหน, หายากมาก, เกิดขึ้นยากมาก" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "In line with something", th: "เป็นไปตามนั้น, สอดคล้องกับ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Out of the question", th: "เป็นไปไม่ได้" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Thin skinned", th: "ขี้น้อยใจ, sensitive ม๊าก" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Second wind", th: "มีแรงขึ้นมาอีกครั้งหลังจากเหน็ดเหนื่อย" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Last resort", th: "ไม่มีทางเลือกอื่นแล้ว, หนทางสุดท้าย" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Last straw", th: "ฟางเส้นสุดท้าย, วีนแตกหลังจากทนอะไรมานาน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Salt of the earth", th: "คนที่มีคุณค่า" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "The tip of the iceberg", th: "ที่เห็น ๆ อยู่เป็นเพียงแค่เศษเสี้ยวของปัญหา คือยังมีปัญหาอยู่อีกมากมายที่เรายังไม่เห็น" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Bad blood", th: "เป็นศัตรูกัน, บาดหมางกัน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Bells and whistles", th: "คุณสมบัติที่มีเพิ่มเข้ามา" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "To extend the olive branch", th: "ขอคืนดี, ยื่นข้อเสนอเพื่อแสดงถึงความสมานฉันท์" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "The big picture", th: "การมองแบบภาพรวม" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Bottom line", th: "สิ่งสำคัญ, ประเด็นสำคัญ, ปัจจัยสำคัญ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Now and then", th: "ครั้งคราว, นาน ๆ ที" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "At stake", th: "เสี่ยง, ตกอยู่ในความเสี่ยง" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Through thick and thin", th: "ผ่านร้อนผ่านหนาวมาด้วยกัน, ทุกข์สุขและลำบากมาด้วยกัน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Out of the blue", th: "อยู่ดี ๆ ก็โผล่มาจากไหนไม่รู้" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Behind closed doors", th: "เป็นความลับ, ทำแบบลับ ๆ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "In a nutshell", th: "พูดสั้น ๆ นะ, เอาแบบสรุปคร่าว ๆ เลยนะ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "All of a sudden", th: "เดี๋ยวนั้น, ในทันทีนั้น" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "As far as I am concerned", th: "เท่าที่ฉันรู้มานะ, จากความคิดเห็นของฉันนะ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "In no time", th: "ในอีกไม่นาน, เร็ว ๆ นี้" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "By all means", th: "ใช้ตอบรับเพื่อพูดว่า “ได้เลย” “แน่นอน” หรือ “เอาเลยตามสบาย”" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "By no means", th: "ไม่อย่างแน่นอน, ไม่ใช่แน่นอน" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "In the long run", th: "ในระยะยาว" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "On the loose", th: "อยู่ระหว่างการหลบหนี" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Tighten one's belt", th: "ประหยัดมาก ๆ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Play it safe", th: "ไม่ประมาท" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Run-of-the-mill", th: "ธรรมดา, ทั่ว ๆ ไป" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Wipe something out", th: "ล้างบาง, กำจัดให้หมด" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Bear fruit", th: "สำเร็จ, ประสบผล" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Six feet under", th: "เสียชีวิต" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Throw in the towel", th: "ยอมรับความพ่ายแพ้" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Itchy feet", th: "ชีพจรลงเท้า, ชอบเดินทางอยู่เสมอ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Take my word for it", th: "เชื่อฉันสิ" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Off guard", th: "โดยไม่ทันระวังตัว" },
+    { cat: "1", catName: "ชุดที่ 1: สำนวนทั่วไป (หน้า 1–8)", en: "Slip one's mind", th: "ลืมไปซะสนิทเลย" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "A drop in the ocean", th: "จำนวนน้อยมาก, สิ่งเล็กน้อย, เรื่องขี้ปะติ่ว" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Actions speak louder than words", th: "ลงมือทำดีกว่าเอาแต่พูด" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Add fuel to the fire", th: "ทำให้สถานการณ์เลวร้ายยิ่งขึ้น โดยทำให้ใครบางคนโกรธหรือโศกเศร้ามากกว่าแต่ก่อน" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Ahead of the pack", th: "การอยู่ข้างหน้า หรือการทำอะไรให้ประสบความสำเร็จมากกว่าคู่แข่ง" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "A penny for your thoughts", th: "เอาไว้ใช้พูดว่า อยากรู้จังว่าคิดอะไรอยู่ บอกได้ไหมว่าคิดอะไรอยู่" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Back to square one", th: "กลับไปเริ่มต้นใหม่อีกรอบ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Ball is in somebody's court", th: "ขึ้นอยู่กับ(ใครคนนั้น)แล้วที่จะตัดสินใจทำอะไรต่อไป" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Ballpark number / figure", th: "การคาดคะเน, ตัวเลขกลมๆ, โดยประมาณ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Barking up the wrong tree", th: "คิดผิด, ทำอะไรไปในทิศทางที่ผิด" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Bend over backwards", th: "พยายามอย่างมาก (เพื่อที่จะทำให้คนอื่นพอใจ)" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Bite off more than you can chew", th: "ตกลงทำในสิ่งที่ไม่สามารถทำสำเร็จได้, ทำอะไรใหญ่เกินตัว" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "By the book", th: "ทำตามกฎระเบียบ ข้อบังคับ กติกาอย่างเคร่งครัด" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "By the skin of your teeth", th: "ฉิวเฉียด, อย่างหวุดหวิด" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Couldn't care less", th: "ไม่แคร์เลย, ไม่ได้ใส่ใจ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Cry over spilt milk", th: "ไม่มีประโยชน์ที่จะเสียใจกับสิ่งที่ผ่านไปหรือทำไปแล้ว" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Cry wolf", th: "ร้องขอความช่วยเหลือแบบเด็กเลี้ยงแกะ, ร้องขอความช่วยเหลือเมื่อไม่ต้องการจริง และเมื่อต้องการจริงกลับไม่มีใครเชื่อ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Crunch time", th: "ช่วงเวลาที่สำคัญและกดดันมาก, ช่วงที่ยากลำบากแบบปั่นงานส่งใกล้เดดไลน์ หรือเราใกล้จะสอบ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Curiosity killed the cat", th: "การสอดรู้สอดเห็นบางทีอาจทำให้เราซวยได้, อย่าไปหายุ่งเรื่องคนอื่นมากเดี๋ยวเราซวย" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Cut corners", th: "ทำสิ่งที่ง่ายที่สุด, ถูกที่สุดหรือเร็วที่สุด (มักลดคุณภาพ)" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Drive someone up the wall", th: "ทำให้รำคาญ, ทำให้โกรธ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Get down to business", th: "ให้เรามาลงมือทำงานทำการกันเสียที, มาๆ มาคุยเรื่องงานกันเถอะ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Get out of hand", th: "รับมือไม่อยู่, ยุ่งเหยิงจนควบคุมไม่ไหว" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Get your head around it", th: "เข้าใจ(บางสิ่งบางอย่าง) โดยเฉพาะบางสิ่งบางอย่างที่ยากที่จะเข้าใจหรือสับสน" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Go down in flames", th: "จบหรือพังอย่างกะทันหัน, พังยับไม่เป็นท่า" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Go down the drain", th: "สูญเปล่าไปแบบไม่มีประโยชน์" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Go the extra mile", th: "ทำเต็มที่, ทุ่มสุดตัว" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Hear on the grapevine", th: "ได้ยินหรือได้ฟังข่าวลือเกี่ยวกับบางสิ่ง, ได้ยินมาว่า..." },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "It takes two to tango", th: "ตบมือข้างเดียวไม่ดัง, เรื่องบางอย่างจะกระทำโดยฝ่ายเดียวไม่ได้" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Kill two birds with one stone", th: "ยิงปืนนัดเดียวได้นกสองตัว, ทำอย่างเดียวได้ผลสองอย่าง, ลงทุนครั้งเดียวได้กำไรสองเท่า" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Learn the ropes", th: "เรียนรู้วิธีทำ (บางสิ่ง)" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Long shot", th: "ความเป็นไปได้น้อยมาก, ความเสี่ยงสูง" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Make a long story short", th: "อย่างสรุป, โดยย่อ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Miss the boat", th: "พลาดโอกาส" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "No-brainer", th: "คำถามง่าย (ซึ่งไม่ต้องใช้ความคิดในการตอบ)" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "No strings attached", th: "โดยไม่มีเงื่อนไข, ไม่มีข้อผูกมัด" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Not going to fly", th: "ใช้ไม่ได้, มันไม่เวิร์ค" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Pull yourself together", th: "ใจเย็นๆ, สงบจิตสงบใจ, สงบอารมณ์, รวบรวมสติมา" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Put all one's eggs in one basket", th: "พึ่งพาหรือฝากความหวังไว้กับสิ่งหนึ่งสิ่งเดียว" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Raise the bar", th: "เพิ่มมาตรฐานที่คาดหวังไว้, จัดให้บรรลุเป้าหมายที่สูงหรือดีกว่าเดิม" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Same boat", th: "อยู่ในสถานการณ์เดียวกัน" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Sell somebody out", th: "หักหลัง, นำความลับของคนๆ นั้นไปเปิดเผย" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Sit on the fence", th: "ตัดสินใจไม่ได้(ระหว่างสิ่งสองสิ่งหรือมากกว่า), นั่งอยู่เฉยๆ ไม่ตัดสินใจ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Smooth sailing", th: "ทุกอย่างเป็นไปด้วยดี, ประสบความสำเร็จ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Step up your game", th: "ทำให้ดีขึ้น, พัฒนาฝีมือให้ดีขึ้น" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Think outside the box", th: "คิดนอกกรอบ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Time's up", th: "หมดเวลา, หยุด, ยุติ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Touch base", th: "ติดต่อพูดคุยกับ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Twist someone's arm", th: "บังคับ, ชักจูง" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Upper hand", th: "ตำแหน่งที่ได้เปรียบ, ความได้เปรียบ" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "When pigs fly", th: "เรื่องที่ไม่มีวันเกิดขึ้น" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Whole nine yards", th: "(จำนวน) ทั้งหมด, ทุกอย่างครบถ้วน" },
+    { cat: "2", catName: "ชุดที่ 2: สำนวนเรียง A–Z (หน้า 9–14)", en: "Word of mouth", th: "การบอกเล่าแบบปากต่อปาก, การบอกต่อ, การเล่าสู่กันฟัง" }
+  ];
+
+  const allIdioms = rawData.map((item, idx) => ({ id: idx + 1, ...item }));
+  document.getElementById("totalSubtitle").textContent = `รวมทั้งหมด ${allIdioms.length} สำนวน จากไฟล์สำนวน 1`;
+
+  let deck = [];
+  let currentIndex = 0;
+  let knownList = [];
+  let unknownList = [];
+  let isReviewMode = false;
+
+  const flashcard = document.getElementById("flashcard");
+  const idiomText = document.getElementById("idiomText");
+  const meaningText = document.getElementById("meaningText");
+  const cardCatFront = document.getElementById("cardCatFront");
+  const cardCatBack = document.getElementById("cardCatBack");
+  const cardNumFront = document.getElementById("cardNumFront");
+  const cardNumBack = document.getElementById("cardNumBack");
+  const counterText = document.getElementById("counterText");
+  const progressFill = document.getElementById("progressFill");
+  const modeBadge = document.getElementById("modeBadge");
+  const studyArea = document.getElementById("studyArea");
+  const summaryArea = document.getElementById("summaryArea");
+
+  function initDeck(cards, review = false) {
+    deck = [...cards];
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    isReviewMode = review;
+
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    modeBadge.innerHTML = isReviewMode ? '<span class="badge-review">โหมดทวนคำที่จำไม่ได้</span>' : '';
+
+    renderCard();
+  }
+
+  function changeCategory() {
+    const selected = document.getElementById("categorySelect").value;
+    const filtered = selected === "all"
+      ? allIdioms
+      : allIdioms.filter(item => item.cat === selected);
+    initDeck(filtered, false);
+  }
+
+  function shuffleDeck() {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    renderCard();
+  }
+
+  function renderCard() {
+    flashcard.classList.remove("is-flipped");
+    const item = deck[currentIndex];
+
+    setTimeout(() => {
+      idiomText.textContent = item.en;
+      meaningText.textContent = item.th;
+      cardCatFront.textContent = item.catName;
+      cardCatBack.textContent = "ความหมาย / การใช้งาน";
+      cardNumFront.textContent = `#${item.id}`;
+      cardNumBack.textContent = `#${item.id}`;
+    }, 120);
+
+    counterText.textContent = `การ์ดที่ ${currentIndex + 1} / ${deck.length}`;
+    const percent = (currentIndex / deck.length) * 100;
+    progressFill.style.width = `${percent}%`;
+  }
+
+  function flipCard() {
+    flashcard.classList.toggle("is-flipped");
+  }
+
+  function answer(isKnown) {
+    const currentCard = deck[currentIndex];
+    if (isKnown) {
+      knownList.push(currentCard);
+    } else {
+      unknownList.push(currentCard);
+    }
+
+    currentIndex++;
+    if (currentIndex < deck.length) {
+      renderCard();
+    } else {
+      showSummary();
+    }
+  }
+
+  function showSummary() {
+    progressFill.style.width = "100%";
+    studyArea.style.display = "none";
+    summaryArea.style.display = "block";
+
+    document.getElementById("knownCount").textContent = knownList.length;
+    document.getElementById("unknownCount").textContent = unknownList.length;
+
+    const reviewBtn = document.getElementById("reviewBtn");
+    if (unknownList.length > 0) {
+      reviewBtn.style.display = "flex";
+      reviewBtn.textContent = `🔁 ทวนเฉพาะอันที่จำไม่ได้ (${unknownList.length} สำนวน)`;
+      document.getElementById("summaryTitle").textContent = "จบรอบนี้แล้ว!";
+      document.getElementById("summaryDesc").textContent = "มาทวนสำนวนที่ยังจำไม่ได้กันต่อได้เลย";
+    } else {
+      reviewBtn.style.display = "none";
+      document.getElementById("summaryTitle").textContent = "ยอดเยี่ยม! จำได้ครบทุกสำนวน 🎉";
+      document.getElementById("summaryDesc").textContent = "คุณจำสำนวนในชุดนี้ได้ครบ 100% แล้ว";
+    }
+  }
+
+  function startReview() {
+    if (unknownList.length > 0) {
+      initDeck(unknownList, true);
+    }
+  }
+
+  changeCategory();
+</script>
+</body>
+</html>
